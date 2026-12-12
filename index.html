@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>China Business Explorer</title>
+<style>
+:root{
+  --bg:#070b14; --bg2:#0d1424; --panel:#111b2e; --panel2:#16233b;
+  --line:#1e2f4d; --line2:#2a4066;
+  --text:#dbe7ff; --dim:#8fa3c8; --faint:#5f7399;
+  --accent:#4fd1ff; --accent2:#7c6cff; --good:#35e0a1; --warn:#ffc857; --bad:#ff6b81;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{background:
+  radial-gradient(1200px 600px at 12% -10%,rgba(79,209,255,.13),transparent 60%),
+  radial-gradient(1000px 520px at 95% 0%,rgba(124,108,255,.14),transparent 55%),
+  linear-gradient(180deg,#070b14,#0a1020 40%,#070b14);
+  min-height:100vh}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 20px 70px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+h1{font-size:22px;letter-spacing:.14em;text-transform:uppercase;margin:0;font-weight:600}
+.sub{color:var(--dim);font-size:13px;margin-top:6px}
+.badge{font-family:var(--mono);font-size:11px;color:var(--accent);border:1px solid var(--line2);background:rgba(79,209,255,.07);padding:5px 10px;border-radius:999px;letter-spacing:.08em}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.group{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:14px}
+.group h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mini{font-family:var(--mono);font-size:10px;display:flex;gap:6px}
+.mini button{background:transparent;border:1px solid var(--line2);color:var(--dim);border-radius:6px;padding:3px 7px;cursor:pointer;font-family:var(--mono);font-size:10px}
+.mini button:hover{color:var(--accent);border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line2);background:rgba(255,255,255,.02);color:var(--dim);padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;transition:.14s;user-select:none}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.chip.on{background:linear-gradient(180deg,rgba(79,209,255,.2),rgba(124,108,255,.18));border-color:var(--accent);color:#fff;box-shadow:0 0 0 1px rgba(79,209,255,.18) inset}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 18px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--dim);padding:8px 16px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;font-family:var(--mono)}
+.seg button.on{background:linear-gradient(180deg,rgba(79,209,255,.22),rgba(124,108,255,.2));color:#fff}
+.count{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tabbtn{background:transparent;border:1px solid var(--line2);color:var(--dim);padding:10px 16px;border-radius:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;font-family:var(--mono);transition:.14s}
+.tabbtn:hover{color:var(--text);border-color:var(--accent)}
+.tabbtn.on{background:linear-gradient(180deg,rgba(79,209,255,.22),rgba(124,108,255,.2));border-color:var(--accent);color:#fff}
+section{margin-bottom:18px}
+.sec-title{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:600}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:rgba(79,209,255,.06);color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(79,209,255,.04)}
+.k{color:var(--dim);width:22%;font-weight:500}
+.unknown{color:var(--warn);font-family:var(--mono);font-size:11px}
+.empty{padding:14px 12px;color:var(--faint);font-family:var(--mono);font-size:12px}
+.pill{display:inline-block;font-family:var(--mono);font-size:10px;padding:3px 7px;border-radius:6px;border:1px solid var(--line2);margin:0 4px 4px 0}
+.pill.ok{color:var(--good);border-color:rgba(53,224,161,.4);background:rgba(53,224,161,.07)}
+.pill.no{color:var(--bad);border-color:rgba(255,107,129,.4);background:rgba(255,107,129,.07)}
+.pill.mid{color:var(--warn);border-color:rgba(255,200,87,.4);background:rgba(255,200,87,.07)}
+/* outline */
+ol.r{list-style:upper-roman;padding-left:26px;margin:0}
+ol.r>li{margin:6px 0}
+ol.n{list-style:decimal;padding-left:26px;margin:6px 0}
+ol.n>li{margin:4px 0}
+ol.a{list-style:lower-alpha;padding-left:26px;margin:4px 0}
+ol.a>li{margin:3px 0}
+ol.i{list-style:lower-roman;padding-left:26px;margin:3px 0}
+.outline{padding:14px 16px;font-size:13px;line-height:1.55}
+.outline .lbl{color:var(--dim)}
+.foot{margin-top:26px;color:var(--faint);font-size:11px;font-family:var(--mono);border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:820px){.k{width:34%}table{font-size:11.5px}th,td{padding:7px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>China Business Explorer</h1>
+    <div class="sub">Foreign couple, mid-fifties, wholly foreign-owned company &middot; filter any combination of category, business and city</div>
+  </div>
+  <div class="badge">VERIFIED DEC 2026 &middot; UNKNOWN MARKED, NOT GUESSED</div>
+</header>
+
+<div class="controls">
+  <div class="group">
+    <h2><span>1 &middot; Category</span><span class="mini"><button data-all="cat">all</button><button data-none="cat">none</button></span></h2>
+    <div class="chips" id="chips-cat"></div>
+  </div>
+  <div class="group">
+    <h2><span>2 &middot; Business</span><span class="mini"><button data-all="biz">all</button><button data-none="biz">none</button></span></h2>
+    <div class="chips" id="chips-biz"></div>
+  </div>
+  <div class="group">
+    <h2><span>3 &middot; City</span><span class="mini"><button data-all="city">all</button><button data-none="city">none</button></span></h2>
+    <div class="chips" id="chips-city"></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="seg">
+    <button id="view-table" class="on">Table</button>
+    <button id="view-outline">Outline</button>
+  </div>
+  <div class="count" id="count"></div>
+  <button class="chip" id="reset">reset everything</button>
+</div>
+
+<div class="tabs">
+  <button class="tabbtn on" data-tab="explorer">Explorer</button>
+  <button class="tabbtn" data-tab="requirements">Requirements &amp; documents</button>
+  <button class="tabbtn" data-tab="numbers">Capital, age, money, timing</button>
+  <button class="tabbtn" data-tab="risks">Risks &amp; open items</button>
+</div>
+
+<div id="out"></div>
+
+<div class="foot">
+  Every figure carries the source it was verified against in the underlying research. Cells that no public source answers are marked unknown. Nothing here is legal advice.
+</div>
+</div>
+
+<script>
+const DATA = {
+categories: [
+ {id:"food", name:"Food and drink, mixed assortment",
+  businesses:["mixed","breakfast","hotfood","coffee","tea","snack","fruit","kiosk"],
+  cities:["shanghai","nanjing","tianjin"]},
+ {id:"retail", name:"Unattended retail",
+  businesses:["vending","cabinets","coffeekiosk","carwash"],
+  cities:["shanghai","nanjing","tianjin"]},
+ {id:"b2b", name:"B2B services and export",
+  businesses:["sourcing","consolidation","inspection","translation","tradeshow"],
+  cities:["yiwu","shanghai","nanjing","tianjin"]}
+],
+businesses: {
+ mixed:{name:"Mixed counter", cat:"food",
+  shanghai:"Food business licence, catering type. Items: self-made beverages, plus loose and pre-packaged sales if the baked goods are loose. Site inspection required. The temporary filing does not clearly cover a loose shelf.",
+  nanjing:"Over 60 m2: licence with self-made beverages, plus loose sales if loose. At or under 60 m2: small-catering filing. Whether a filed small caterer may also run a packaged shelf is not stated.",
+  tianjin:"Under 20 m2: small-catering licence with self-made beverages, loose sales never alone; pre-packaged snacks need nothing extra. 20 m2 or more: full licence.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ breakfast:{name:"Breakfast counter", cat:"food",
+  shanghai:"Licence, hot-food preparation, plus self-made beverages if soy milk is made on site. The temporary filing is not available for fume-producing hot food.",
+  nanjing:"60 m2 or less: small-catering filing, no raw food, no cream cakes, no raw-milk drinks. Larger: licence with hot-food preparation.",
+  tianjin:"Under 20 m2: small-catering licence, hot-food preparation. Larger: full licence.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ hotfood:{name:"Simple hot-food counter", cat:"food",
+  shanghai:"Same routes as a breakfast counter. Cooking triggers the fume rules. Take-away raw or frozen dumplings need the non-ready-to-eat item, available only to sales operators annotated for on-site preparation.",
+  nanjing:"Same routes as a breakfast counter. Take-away raw or frozen items need the Jiangsu non-ready-to-eat item.",
+  tianjin:"Same routes as a breakfast counter. Take-away raw or frozen items need the simple non-ready-to-eat item.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ coffee:{name:"Coffee shop", cat:"food",
+  shanghai:"Licence, self-made beverages. Bought-in packaged cake needs no extra item. Under 150 m2 with internet and open kitchen: no site inspection. Cream cakes finished on site add cold-food preparation and a dedicated room.",
+  nanjing:"60 m2 or less: small-catering filing. Larger: licence with self-made beverages.",
+  tianjin:"Under 20 m2: small-catering licence. Larger: full licence. Self-made drinks need a dedicated room or area unless mixed, brewed or portioned on site.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ tea:{name:"Tea and bubble tea shop", cat:"food",
+  shanghai:"Same routes as a coffee shop, item self-made beverages. Fruit mixes and platters are simple-preparation cold food.",
+  nanjing:"Same routes as a coffee shop. Whether cooking toppings counts as hot-food preparation is a practice question, not stated in the rules.",
+  tianjin:"Same routes as a coffee shop.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ snack:{name:"Snack and pastry counter", cat:"food",
+  shanghai:"Packaged only: pre-packaged filing, no licence, no site inspection. Loose: add loose-food sales. Baking on site: hot-food preparation. Cold-processed pastry adds cold food and a dedicated room.",
+  nanjing:"Packaged only: pre-packaged filing, or the 60 m2 small-grocery filing. Loose: add loose-food sales with a dedicated zone or counter. Baking on site: hot-food preparation.",
+  tianjin:"Packaged only: pre-packaged filing. Loose: add loose-food sales. Baking on site: hot-food preparation. Cold-processed pastry adds cold food and a dedicated room or area.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ fruit:{name:"Fruit and vegetable shop", cat:"food",
+  shanghai:"Selling only produce needs no food licence and no filing. Pork, beef and mutton are carved out and need a licence item. Cutting, juicing or plating moves it into catering.",
+  nanjing:"Selling only produce needs no food licence and no filing. Cutting, juicing or plating moves it into catering: freshly pressed juice is self-made beverages, platters are simple cold food.",
+  tianjin:"Selling only produce needs no food licence and no filing. Cutting, juicing or plating moves it into catering.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ kiosk:{name:"Mall or transit kiosk", cat:"food",
+  shanghai:"A fixed kiosk is a fixed premises: one licence or filing per premises; the mall's own licence does not cover it. Shanghai has no numeric licensing threshold. The food-court model requires either four unifications or a manager holding a catering-management item with each operator licensed separately.",
+  nanjing:"One licence or filing per premises. The 60 m2 threshold decides the simplified routes. Mall and metro operators impose their own lease, fire and gas conditions.",
+  tianjin:"One licence or filing per premises. The 20 m2 threshold decides the simplified routes. Mall and metro operators impose their own lease, fire and gas conditions.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ vending:{name:"Drink and snack vending", cat:"retail",
+  shanghai:"Pre-packaged only: filing, not a licence. One filing covers the whole city. Per machine: location, display method, risk-control plan, operator contact, and a certificate of conformity. Trap: alcohol is excluded from the pre-packaged exemption, so a beer or wine machine needs a full licence.",
+  nanjing:"Pre-packaged only: filing. One filing covers the whole province. Per machine: product conformity certificate, location, display method, risk-control plan. An out-of-province operator must report to the provincial bureau before starting.",
+  tianjin:"Pre-packaged only: filing. One filing covers the whole province-level region. Decision in five working days. Machine location or count changes reported within ten working days.",
+  yiwu:"Not eligible under the Yiwu pilot. Zhejiang additionally allows a risk assessment for a first application, added preparation items, or a new machine type."},
+ cabinets:{name:"Smart cabinets", cat:"retail",
+  shanghai:"Same regime as vending. Placement is a property and fire question, not a licence: owners' assembly consent, and never in an evacuation route or in front of an exit.",
+  nanjing:"Same regime as vending. Jiangsu defines automatic-equipment food business as a fixed location with no human participation; machines inside a staffed store are excluded.",
+  tianjin:"Same regime as vending, and the same definition limit as Jiangsu.",
+  yiwu:"Not eligible under the Yiwu pilot."},
+ coffeekiosk:{name:"Automated coffee kiosk", cat:"retail",
+  shanghai:"Licence, item self-made beverages. Site inspection mandatory. Extra evidence: machine conformity certificate or test report, built-in automatic cleaning and disinfection, direct drinking water standard, and the Shanghai local standard if raw materials are portioned. Barred: raw food, cold cuts, cold-processed pastry.",
+  nanjing:"Licence, item self-made beverages. Jiangsu has announced review requirements for automatic preparation equipment; the review rules text was not located.",
+  tianjin:"Licence, item self-made beverages. Machine location list, product conformity certificate, sealed against pests, temperature control and monitoring, built-in automatic washing. Nine written systems required.",
+  yiwu:"Not eligible under the Yiwu pilot. Open risk: a vending-only operator with no storefront may be barred from preparation items in Zhejiang."},
+ carwash:{name:"Automatic car wash", cat:"retail",
+  shanghai:"No environmental assessment for an ordinary car wash. A drainage permit is required. A filing with the district greening and city-appearance authority is due within ten days of the business licence. The one-licence reform bundles the two.",
+  nanjing:"No provincial car-wash licence found. Local site standards: working area at least 40 m2, wash area indoors or enclosed, hardened floor, interceptor ditch and oil separator. District filing plus a drainage permit.",
+  tianjin:"No licence and no filing. The water authority handles intake and drainage approval; enforcement rests on city-appearance and water-saving rules.",
+  yiwu:"Drainage permits are actively enforced. No Zhejiang or Yiwu car-wash filing requirement could be verified."},
+ sourcing:{name:"Sourcing and collection", cat:"b2b",
+  shanghai:"No special licence. If goods leave China the export chain applies: customs consignor and consignee filing, bank foreign-exchange directory, export rebate registration.",
+  nanjing:"No special licence. Same export chain if goods leave China. Collecting money for a foreign buyer is a goods- or service-trade foreign-exchange matter handled through the bank.",
+  tianjin:"No special licence. Same export chain if goods leave China.",
+  yiwu:"Fits the pilot. No special licence. Yiwu also offers market-procurement trade: a per-declaration ceiling of USD 150,000 and VAT exemption, but only for goods bought inside the designated market cluster."},
+ consolidation:{name:"Consolidation and export coordination", cat:"b2b",
+  shanghai:"No licence. If you declare customs yourself you need the customs filing; if you use a broker the entrusted-declaration agreement is a rebate supporting document. Warehousing has no general operating licence, but fire approval for the premises is separate.",
+  nanjing:"Same as Shanghai. No city or province adds a requirement.",
+  tianjin:"Same as Shanghai. No city or province adds a requirement.",
+  yiwu:"Same as Shanghai, plus the market-procurement regime."},
+ inspection:{name:"Quality inspection and factory audit", cat:"b2b",
+  shanghai:"The inspection-body licence was repealed in 2024, including the extra provincial-commerce licence that applied to foreign-invested bodies. What remains is accreditation if the reports carry legal effect. Whether a pure factory or social-compliance audit falls inside that is unverified.",
+  nanjing:"Same as Shanghai.",
+  tianjin:"Same as Shanghai.",
+  yiwu:"Same as Shanghai."},
+ translation:{name:"Translation and localisation", cat:"b2b",
+  shanghai:"No licence and no filing. A business scope covering translation services is enough. One verified hook: foreign-language documents submitted for export rebates must carry a Chinese translation stamped with the company seal, and the taxpayer is responsible for its accuracy.",
+  nanjing:"Same as Shanghai.",
+  tianjin:"Same as Shanghai.",
+  yiwu:"Same as Shanghai."},
+ tradeshow:{name:"Trade-fair representation", cat:"b2b",
+  shanghai:"No licence for representing a foreign client. If you organise the event, a public-security permit is needed for 1,000 to 5,000 people from the county authority and for 5,000 or more from the city, applied for at least twenty days ahead.",
+  nanjing:"Same as Shanghai.",
+  tianjin:"Same as Shanghai.",
+  yiwu:"Same as Shanghai."}
+},
+cities: {
+ shanghai:{name:"Shanghai",
+  route:"Ordinary Class B: bachelor's degree plus two years of relevant work experience. The investor and legal-representative relaxation exists only as an official FAQ, worded may-be-relaxed and at-discretion, so it is not an entitlement.",
+  capital:"No published minimum. The Class A investor route is out of reach: USD 500,000 actually invested, three years stable, thirty per cent personal stake. The three-year residence tier needs registered capital above USD 3,000,000.",
+  age:"The Class B ceiling is now the statutory retirement age, which is rising from 60 to 63 for men. The investor carve-out survives but is discretionary.",
+  minWage:"RMB 2,740 a month, RMB 25 an hour part-time",
+  base:"Floor RMB 7,546, ceiling RMB 37,731, from 1 July 2026",
+  employer:"Pension 16%, medical 9% including maternity, unemployment 0.5%, work injury 0.2% to 1.9% by class",
+  employee:"10.5% in total: pension 8%, medical 2%, unemployment 0.5%",
+  salaryRoute:"Class B at about RMB 49,736 a month, Class A at about RMB 74,604, enforced from February 2026. Closed to this profile.",
+  foodFee:"No government fee for the licence or the filing",
+  fire:"Over 300 m2: pre-opening check mandatory for hotels, restaurants, malls and markets. 300 m2 or under is outside the mandatory list.",
+  timeline:"Three to five months at best, six to nine realistically",
+  renewal:"Actual operating condition, tax and social insurance are checked. A virtually registered address is penalised.",
+  lease:"About RMB 160 to 250 per square metre a month for a non-prime street unit (market data)",
+  bookkeeping:"RMB 200 to 500 a month (market data)"},
+ nanjing:{name:"Nanjing",
+  route:"Ordinary Class B only. Nanjing publishes no investor and no legal-representative relaxation. The incubator notice is for a foreigner who has not yet registered a company, so it is probably not this route; its full text is not public.",
+  capital:"No published minimum.",
+  age:"The national rule only: Class B capped at 60, with a relaxation clause.",
+  minWage:"RMB 2,660 a month, RMB 25 an hour part-time",
+  base:"Floor RMB 5,025, ceiling RMB 25,127, for 2026",
+  employer:"Pension 16%, medical 7.8% including maternity (a 2023 cut whose 2026 status is unverified), unemployment 0.5%, work injury 0.2% to 1.9%, large-illness RMB 10 a month per employee",
+  employee:"Pension 8%, medical 2%, unemployment 0.5%",
+  salaryRoute:"Not published which average wage Nanjing uses for the salary route",
+  foodFee:"No government fee",
+  fire:"300 m2 or more: pre-opening check mandatory. Under 300 m2 may apply voluntarily.",
+  timeline:"Four to eight months",
+  renewal:"Extension needs only the form, the passport and the contract. Random on-site inspections of legal employment are run.",
+  lease:"About RMB 100 per square metre a month for a non-prime unit (market data)",
+  bookkeeping:"RMB 200 to 500 a month (market data)"},
+ tianjin:{name:"Tianjin",
+  route:"Quantified investor route: RMB 500,000 subscribed capital, you take part in daily operations, and the district market regulator certifies you. The certification procedure is not published anywhere.",
+  capital:"RMB 500,000 subscribed for the investor route. No general statutory minimum.",
+  age:"Class B in principle to 70. A foreign investor who founded a company and serves as legal representative or general manager may be up to 70 for a micro enterprise and 75 for a small one. Over 60 needs a medical certificate, an employer health guarantee and insurance.",
+  minWage:"RMB 2,510 a month, RMB 26.6 an hour part-time",
+  base:"Floor RMB 5,180, ceiling RMB 25,902, from 1 September 2026",
+  employer:"Pension 16%, medical including maternity 10.5% (raised from March 2026), unemployment 0.5%, work injury by class (bands not extracted)",
+  employee:"Pension 8%, medical 2%, unemployment 0.5%",
+  salaryRoute:"The city publishes RMB 8,634 a month as the average wage for benefits; whether the work-permit authority uses it is unverified",
+  foodFee:"No government fee, and the small-catering licence is expressly free",
+  fire:"City-level threshold not verified. One district guide says under 300 m2 need not apply.",
+  timeline:"Forty to sixty working days plus document preparation",
+  renewal:"Proof of real operation is required: social insurance records, an audited annual report, invoices. No operation, no renewal.",
+  lease:"Listings span RMB 15.8 to 444 per square metre a month (listing data)",
+  bookkeeping:"RMB 200 to 500 a month (market data)"},
+ yiwu:{name:"Yiwu",
+  route:"Investor pilot, as amended in September 2026. B2B only: food and unattended retail fail the eligibility gate. A new company with no prior performance enters as Class C.",
+  capital:"RMB 100,000 registered with 25% personal shareholding for a trade enterprise, or RMB 150,000 with 30% for a trade-supporting service enterprise. Which limb applies is not published; capitalise at 150,000 and 30% to satisfy both.",
+  age:"Class B renewal may be relaxed to 65. Class C in principle not above 60.",
+  minWage:"RMB 2,430 a month, RMB 23 an hour part-time",
+  base:"Floor RMB 5,122, ceiling RMB 25,611 (Zhejiang provincial, 2026)",
+  employer:"Medical 7.5%. Pension 16%, unemployment 0.5% and work injury 0.2% to 1.9% are consistent across secondary sources only",
+  employee:"Medical 2%. Pension 8% and unemployment 0.5% are secondary sources only",
+  salaryRoute:"No salary threshold for the investor route beyond the minimum wage",
+  foodFee:"No government fee",
+  fire:"Not verified",
+  timeline:"Six to ten weeks if the in-country route is granted; three to five months if you must leave",
+  renewal:"A Class C renewal needs 50 points or more and is capped at one year. In year one there is no tax, no staff and no Chinese, so 50 points is hard to reach. This is the real risk.",
+  lease:"About RMB 355 per square metre a month for a mall-adjacent unit (listing data)",
+  bookkeeping:"RMB 200 to 500 a month (market data)"}
+},
+universal: [
+ "Leave China and apply at a consulate. The in-country route is not a published entitlement for a parent of a foreign student, and no published case exists of the catch-all clause being used for one.",
+ "Sequence: register the company, work-permit notification, visa abroad, entry, work permit, residence permit.",
+ "Apply for the residence permit within 30 days of entry and the work permit within 15 days.",
+ "There is no physical work-permit card any more. Since December 2024 it is fused into the electronic social security card.",
+ "Relevant work experience is undefined in every city. The test is a letter from the former employer, stamped, with a verifiable telephone number or email, plus a Chinese translation stamped by the employer. Self-declarations are refused.",
+ "Apostille: Venezuela, the United States and Brazil are parties, so an apostille is enough and the Chinese missions there no longer authenticate. Lebanon and the United Arab Emirates are not parties, so both need the full chain: notary, foreign ministry, then the Chinese embassy. The embassy in Beirut accepts only Chinese or English documents.",
+ "Real premises are required. A virtual registered address is penalised at the work-permit stage and at renewal.",
+ "The salary must be at or above the local minimum wage, and it is a formal undertaking with tax receipts checked at the next transaction.",
+ "Social insurance is compulsory in all five insurances. Neither Lebanon nor Venezuela has a treaty with China, so there is no exemption.",
+ "Subscribed capital must be paid in within five years of establishment.",
+ "The company must be a limited liability company. A foreign investor may not be a sole proprietor, a personal sole proprietorship investor, or a member of a farmers' cooperative.",
+ "A foreign-invested company may not sell tobacco, and machines may not sell tobacco at all.",
+ "No government fee is charged for a food business licence or a pre-packaged filing anywhere.",
+ "Fire: a small restaurant is an other construction project, so it needs filing plus random inspection, not design review. The 300 square metre threshold comes from municipal notices, not national law.",
+ "Since 15 August 2026 the Ecological Environment Code bars new, altered or expanded fume-producing catering in residential buildings, in mixed-use buildings without a dedicated flue, and on commercial floors adjacent to residential floors. Closure plus a fine of RMB 10,000 to 100,000 for refusing to correct.",
+ "Machine placement is a property and fire question, not a licence: owners' assembly consent is required, and a machine may never sit in an evacuation route or in front of an exit."
+],
+workdocs: [
+ "Recency: there is no published recency rule and no continuity rule. The only test is two years or more of relevant experience. The national form asks for employers in the last ten years, which is a disclosure window, not an eligibility window. Where a city cares, it tells you to declare the gap as none rather than hide it.",
+ "A company you owned can issue the work-experience certificate. The rule requires a unit you previously worked for, stamped or signed by a responsible person, with a verifiable telephone number or email. No published rule anywhere addresses a self-owned former employer, or one that has been dissolved, sold or struck off.",
+ "The exposure is verification, not form. The authority may interview, telephone or investigate, and a certificate signed by the applicant to himself is the case a reviewer would most plausibly probe. If the former company no longer exists, no published substitute document exists.",
+ "Running your own company counts as managerial experience. The classification category is foreign managerial or professional personnel engaged by enterprises. For the points route, all work history counts, related or not.",
+ "Authentication is required for the degree, the professional qualification and the police certificate. It is not required for the work-experience certificate, so a certificate issued in the UAE may need only a Chinese translation. No rule states this either way, so confirm at the window before paying for attestation.",
+ "The Chinese translation is sealed by the hiring company in China under the national rule, not by the former employer. Nanjing and Tianjin require a translation company seal instead. Guangzhou requires a notary-office or embassy-authenticated translation. Shenzhen allows in-house translation for English only.",
+ "United Arab Emirates: not an apostille country. Notary, UAE foreign ministry, then the Chinese embassy in Abu Dhabi or the consulate in Dubai.",
+ "United States, Brazil and Venezuela: apostille only, with no embassy step.",
+ "Lebanon: notary, Lebanese foreign ministry, then the Chinese embassy in Beirut, which accepts only Chinese or English documents.",
+ "Police certificate: from the nationality country or the country of habitual residence, meaning continuous residence of one year or more after leaving the nationality country, excluding China. Issued within six months. Sworn self-declarations are refused.",
+ "For a Lebanese national living in Lebanon, both limbs are the same country, so there is no choice to make. For a Venezuelan national living in Lebanon both limbs are open, and no rule says which to prefer. Shenzhen additionally requires visa or residence evidence for the habitual-residence limb.",
+ "Degrees: a third route exists for any country, Chinese degree authentication through the education ministry's service centre, published at twenty working days for countries outside the main list, which includes the UAE and Lebanon. A Chinese education-ministry authentication certificate removes the need for any other authentication.",
+ "For a second applicant from an American company in the UAE, the decisive point is who issues the certificate. Issued by the UAE entity it is a UAE document needing the full chain; issued by the United States parent it needs only an apostille.",
+ "Tianjin treats work experience as a non-core item before entry, so the window can accept the application on the employer's commitment, with originals supplied later."
+],
+capital: [
+ "Working assumption: RMB 1,000,000 minimum investment across the board.",
+ "Tianjin investor route: RMB 500,000 subscribed, not paid in, as a condition of the work permit.",
+ "Yiwu investor route: RMB 100,000 with 25% shareholding, or RMB 150,000 with 30%.",
+ "Shanghai and Nanjing: no published minimum.",
+ "No general statutory minimum registered capital under company law.",
+ "Shanghai Class A investor: USD 500,000 actually invested, three years stable, thirty per cent stake. Out of reach.",
+ "Shanghai three-year residence tier: registered capital above USD 3,000,000. Out of reach.",
+ "Registered capital must be paid in within five years, and an inflated subscription carries personal liability on liquidation."
+],
+age: [
+ "Up to 60: safe in all four cities on the ordinary route.",
+ "National Class B ceiling: 60, with a relaxation clause for innovation and entrepreneurship talent, professional skills, outstanding graduates, points-based talent and treaty personnel.",
+ "Points table: 46 to 55 scores ten, 56 to 60 scores five, above 60 scores zero.",
+ "Shanghai: the ceiling is now the statutory retirement age. The investor carve-out survives but is discretionary.",
+ "Tianjin: Class B in principle to 70; micro investor to 70, small investor to 75, medium and above unlimited.",
+ "Nanjing: the national rule only, 60.",
+ "Yiwu: Class B renewal relaxable to 65; Class C in principle not above 60.",
+ "Hainan: no Class B age limit at all, Class C to 65. The only jurisdiction that removes the age problem, but no direct train and about 2,000 kilometres away.",
+ "Guangxi free trade zone: age cap 70, with a published case of a Lebanese investor who is the legal representative of a wholly foreign-owned company.",
+ "Yunnan: Class B to 65, and the only text that names retail and general trading companies as eligible for an investor work permit.",
+ "Urumqi: innovation and entrepreneurship Class B raised from 60 to 65.",
+ "Sichuan: the 60 cap is broken for urgently needed talent, and an investor who is the legal representative may apply.",
+ "Liaoning: general relaxation of age, experience and permit duration.",
+ "Ningxia: relaxation of age, degree and experience for investors and entrepreneurs.",
+ "Lanzhou: age and experience relaxation for local bonus-point professionals.",
+ "No official document exists on the reported 2026 tightening of over-sixty Class B permits. Only law-firm and agency reporting exists."
+],
+money: [
+ "Residence permit fee: RMB 400 under one year, 800 for one to three years, 1,000 for three to five years. Adding an accompanying person is charged at the same band.",
+ "Work permit: free.",
+ "Food business licence and pre-packaged filing: no government fee in any of the four cities.",
+ "Small low-profit corporate income tax: an effective 5% on taxable income up to RMB 3 million, to 31 December 2027.",
+ "Small-scale VAT: 1% rate and monthly sales of RMB 100,000 or less exempt, to 31 December 2027. Whether the concessions were re-issued unchanged under the VAT Law that took effect in January 2026 is unverified.",
+ "Individual income tax: standard deduction RMB 5,000 a month. Expat allowances for housing, language training and children's education extended to 31 December 2027, chosen annually and not combinable with special additional deductions.",
+ "Dividends paid to a foreign individual by a foreign-invested company are taxed at 20% since 1 September 2026. Salary is now the cheaper extraction route.",
+ "Bookkeeping for a small-scale taxpayer: RMB 200 to 500 a month (market data)."
+],
+timing: [
+ "Nanjing: four to eight months.",
+ "Shanghai: three to five at best, six to nine realistically.",
+ "Tianjin: forty to sixty working days plus document preparation.",
+ "Yiwu: six to ten weeks if the in-country route is granted, three to five months if you must leave.",
+ "The long pole is document authentication, not any government clock.",
+ "Notification validity: three months in Nanjing; auto-cancelled after four months in Tianjin.",
+ "Visa at the Chinese embassy in Beirut: four working days, no express service for work, study or family visas."
+],
+failures: [
+ "The in-country switch. It is not a published entitlement anywhere, and no published case exists of the catch-all clause being used for a private-affairs holder. Mitigation: leave, take the visa, re-enter.",
+ "Relevant work experience. No city defines it, and a refusal is a written decision citing that the applicant does not meet the work conditions.",
+ "Premises. The environmental ban on fume-producing catering cannot be fixed after the fit-out, so the planning use and flue status must be confirmed in writing before any lease is signed.",
+ "The B2B agency structure. A coordination service that exports goods it does not own sits close to grey arrangements. Buy and sell on your own account, or act as a disclosed agent under a written contract. Using another party's declaration or foreign-exchange channel is not lawful.",
+ "Tianjin's district certification. The rule exists, the procedure does not, so the route cannot be relied on until the district office explains it.",
+ "Yiwu's first renewal. A Class C investor needs fifty points and is capped at one year, and in year one the points are hard to reach.",
+ "The small-operator routes. Shanghai's temporary filing and Tianjin's small-catering licence ask for the operator's identity card, so a company may not be able to use them.",
+ "The wife as shareholder only. She can stay on a dependant permit, but the moment she does any work in the business she needs her own permit.",
+ "The family permit ends with the son's study status. Any gap, transfer or graduation ends the basis."
+],
+open: [
+ "The Tianjin district certification procedure: what the district market regulator issues, in what form, against what checklist.",
+ "Whether Tianjin's December 2024 amendment cancelled the commitment route that lets entrepreneurial talent self-declare work experience and police record for applications made from abroad. The guide text and the amendment contradict each other.",
+ "Which Yiwu eligibility limb applies to a sourcing company, and whether a Class C investor on a private-affairs permit may apply in-country.",
+ "Official lead times for police clearance and degree authentication from Lebanon and Venezuela, and the Beirut embassy's own legalisation turnaround.",
+ "Nanjing's current employer medical rate: the 2023 cut to 7.8% may or may not still apply.",
+ "Tianjin's 2026 unemployment-rate extension and its work-injury rate bands.",
+ "Fire pre-opening thresholds for Tianjin and Yiwu.",
+ "The work-permit salary figure that Nanjing, Tianjin and Yiwu each use.",
+ "Official lease and bookkeeping costs. All such figures are market data.",
+ "Whether a filed Nanjing small caterer may also sell packaged or loose food, and whether Jiangsu's 60 square metres measures the premises or the kitchen.",
+ "Jiangsu's review rules for machines that prepare food.",
+ "Whether a vending-only operator with no storefront in Zhejiang may hold preparation items.",
+ "Whether customs still asks for the trade-operator filing that was abolished in 2022.",
+ "The content of the 2026 announcement on commissioned exports, and the number of the 2025 announcement on agency-export disclosure.",
+ "Whether factory audits, as opposed to goods inspection, need accreditation.",
+ "Whether a 2026 edition of the foreign-investment negative list exists.",
+ "Health-certificate fees in each city."
+]
+};
+
+const state={cat:new Set(),biz:new Set(),city:new Set(),view:"table",tab:"explorer"};
+
+function buildChips(){
+  const cc=document.getElementById("chips-cat");
+  DATA.categories.forEach(c=>{cc.appendChild(chip(c.id,c.name,"cat"));});
+  const bc=document.getElementById("chips-biz");
+  Object.keys(DATA.businesses).forEach(id=>{
+    const b=DATA.businesses[id];
+    const c=DATA.categories.find(x=>x.id===b.cat);
+    bc.appendChild(chip(id,b.name,"biz",c.name));
+  });
+  const yc=document.getElementById("chips-city");
+  Object.keys(DATA.cities).forEach(id=>{yc.appendChild(chip(id,DATA.cities[id].name,"city"));});
+}
+function chip(id,label,group,hint){
+  const el=document.createElement("div");
+  el.className="chip";el.dataset.id=id;el.dataset.group=group;
+  el.textContent=label;if(hint)el.title=hint;
+  el.onclick=()=>{state[group].has(id)?state[group].delete(id):state[group].add(id);render();};
+  return el;
+}
+function syncChips(){
+  document.querySelectorAll(".chip[data-group]").forEach(el=>{
+    el.classList.toggle("on",state[el.dataset.group].has(el.dataset.id));
+  });
+}
+function selected(){
+  const cats=state.cat.size?[...state.cat]:DATA.categories.map(c=>c.id);
+  const rows=[];
+  cats.forEach(cid=>{
+    const c=DATA.categories.find(x=>x.id===cid);
+    c.businesses.forEach(bid=>{
+      if(state.biz.size && !state.biz.has(bid))return;
+      c.cities.forEach(cityId=>{
+        if(state.city.size && !state.city.has(cityId))return;
+        rows.push({cat:c.name,biz:DATA.businesses[bid].name,bid,city:DATA.cities[cityId].name,cityId,
+                   lic:DATA.businesses[bid][cityId]||"unknown"});
+      });
+    });
+  });
+  return rows;
+}
+function cityRows(){
+  const ids=state.city.size?[...state.city]:Object.keys(DATA.cities);
+  return ids.map(i=>DATA.cities[i]);
+}
+function bizRows(){
+  const ids=state.biz.size?[...state.biz]:Object.keys(DATA.businesses);
+  return ids.map(i=>({id:i,...DATA.businesses[i]}));
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function isUnknown(v){return /unknown|not verified|not published|unverified/i.test(v);}
+
+function sec(title,body){return `<section><div class="sec-title">${title}</div><div class="card">${body}</div></section>`;}
+function tbl(rows,cols){
+  if(!rows.length)return `<div class="empty">nothing matches this selection</div>`;
+  return `<table><thead><tr>${cols.map(c=>`<th>${c.h}</th>`).join("")}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td${c.k?' class="k"':''}>${c.f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function list(items){return `<div class="outline"><ol class="r">${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ol></div>`;}
+
+function renderTable(rows){
+  const T={explorer:"",requirements:"",numbers:"",risks:""};
+  T.explorer+=sec("Matched combinations",tbl(rows,[
+    {h:"Category",k:1,f:r=>esc(r.cat)},
+    {h:"Business",f:r=>esc(r.biz)},
+    {h:"City",f:r=>esc(r.city)},
+    {h:"Licensing and route",f:r=>esc(r.lic)}
+  ]));
+  T.explorer+=sec("City facts",tbl(cityRows(),[
+    {h:"City",k:1,f:c=>esc(c.name)},
+    {h:"Route",f:c=>esc(c.route)},
+    {h:"Capital",f:c=>esc(c.capital)},
+    {h:"Age",f:c=>esc(c.age)},
+    {h:"Minimum wage",f:c=>esc(c.minWage)},
+    {h:"Social insurance base",f:c=>esc(c.base)},
+    {h:"Employer rates",f:c=>esc(c.employer)},
+    {h:"Employee rates",f:c=>esc(c.employee)},
+    {h:"Salary route",f:c=>esc(c.salaryRoute)},
+    {h:"Food licence fee",f:c=>esc(c.foodFee)},
+    {h:"Fire threshold",f:c=>esc(c.fire)},
+    {h:"Timeline",f:c=>esc(c.timeline)},
+    {h:"Renewal test",f:c=>esc(c.renewal)},
+    {h:"Lease",f:c=>esc(c.lease)},
+    {h:"Bookkeeping",f:c=>esc(c.bookkeeping)}
+  ]));
+  T.explorer+=sec("Business detail",tbl(bizRows(),[
+    {h:"Business",k:1,f:b=>esc(b.name)},
+    {h:"Shanghai",f:b=>esc(b.shanghai||"unknown")},
+    {h:"Nanjing",f:b=>esc(b.nanjing||"unknown")},
+    {h:"Tianjin",f:b=>esc(b.tianjin||"unknown")},
+    {h:"Yiwu",f:b=>esc(b.yiwu||"unknown")}
+  ]));
+  T.requirements+=sec("Requirements that apply everywhere",list(DATA.universal));
+  T.requirements+=sec("Work history and documents",list(DATA.workdocs));
+  T.numbers+=sec("Capital",list(DATA.capital));
+  T.numbers+=sec("Age",list(DATA.age));
+  T.numbers+=sec("Money",list(DATA.money));
+  T.numbers+=sec("Timing",list(DATA.timing));
+  T.risks+=sec("Failure points, in order",list(DATA.failures));
+  T.risks+=sec("Open items, confirm locally",list(DATA.open));
+  return T;
+}
+
+function renderOutline(rows){
+  const T={explorer:"",requirements:"",numbers:"",risks:""};
+  const cats=DATA.categories.filter(c=>rows.some(r=>r.cat===c.name));
+  T.explorer+=sec("Matched combinations",`<div class="outline">${
+    cats.length?`<ol class="r">${cats.map(c=>{
+      const rr=rows.filter(r=>r.cat===c.name);
+      const bizs=[...new Set(rr.map(r=>r.biz))];
+      return `<li><span class="lbl">${esc(c.name)}</span><ol class="n">${bizs.map(b=>{
+        const br=rr.filter(r=>r.biz===b);
+        return `<li>${esc(b)}<ol class="a">${br.map(r=>`<li><span class="lbl">${esc(r.city)}</span><ol class="i"><li>${esc(r.lic)}</li></ol></li>`).join("")}</ol></li>`;
+      }).join("")}</ol></li>`;
+    }).join("")}</ol>`:`<div class="empty">nothing matches this selection</div>`}</div>`);
+
+  T.explorer+=sec("City facts",`<div class="outline"><ol class="r">${cityRows().map(c=>`
+    <li><span class="lbl">${esc(c.name)}</span>
+      <ol class="n">
+        <li><span class="lbl">Route</span> &mdash; ${esc(c.route)}</li>
+        <li><span class="lbl">Capital</span> &mdash; ${esc(c.capital)}</li>
+        <li><span class="lbl">Age</span> &mdash; ${esc(c.age)}</li>
+        <li><span class="lbl">Minimum wage</span> &mdash; ${esc(c.minWage)}</li>
+        <li><span class="lbl">Social insurance base</span> &mdash; ${esc(c.base)}</li>
+        <li><span class="lbl">Employer rates</span> &mdash; ${esc(c.employer)}</li>
+        <li><span class="lbl">Employee rates</span> &mdash; ${esc(c.employee)}</li>
+        <li><span class="lbl">Salary route</span> &mdash; ${esc(c.salaryRoute)}</li>
+        <li><span class="lbl">Food licence fee</span> &mdash; ${esc(c.foodFee)}</li>
+        <li><span class="lbl">Fire threshold</span> &mdash; ${esc(c.fire)}</li>
+        <li><span class="lbl">Timeline</span> &mdash; ${esc(c.timeline)}</li>
+        <li><span class="lbl">Renewal test</span> &mdash; ${esc(c.renewal)}</li>
+        <li><span class="lbl">Lease</span> &mdash; ${esc(c.lease)}</li>
+        <li><span class="lbl">Bookkeeping</span> &mdash; ${esc(c.bookkeeping)}</li>
+      </ol></li>`).join("")}</ol></div>`);
+
+  T.explorer+=sec("Business detail",`<div class="outline"><ol class="r">${bizRows().map(b=>`
+    <li><span class="lbl">${esc(b.name)}</span>
+      <ol class="n">
+        <li><span class="lbl">Shanghai</span><ol class="a"><li>${esc(b.shanghai||"unknown")}</li></ol></li>
+        <li><span class="lbl">Nanjing</span><ol class="a"><li>${esc(b.nanjing||"unknown")}</li></ol></li>
+        <li><span class="lbl">Tianjin</span><ol class="a"><li>${esc(b.tianjin||"unknown")}</li></ol></li>
+        <li><span class="lbl">Yiwu</span><ol class="a"><li>${esc(b.yiwu||"unknown")}</li></ol></li>
+      </ol></li>`).join("")}</ol></div>`);
+
+  T.requirements+=sec("Requirements that apply everywhere",list(DATA.universal));
+  T.requirements+=sec("Work history and documents",list(DATA.workdocs));
+  T.numbers+=sec("Capital",list(DATA.capital));
+  T.numbers+=sec("Age",list(DATA.age));
+  T.numbers+=sec("Money",list(DATA.money));
+  T.numbers+=sec("Timing",list(DATA.timing));
+  T.risks+=sec("Failure points, in order",list(DATA.failures));
+  T.risks+=sec("Open items, confirm locally",list(DATA.open));
+  return T;
+}
+
+function render(){
+  syncChips();
+  const rows=selected();
+  const T=state.view==="table"?renderTable(rows):renderOutline(rows);
+  document.getElementById("out").innerHTML=T[state.tab]||"";
+  document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("on",b.dataset.tab===state.tab));
+  const c=state.cat.size||"all",b=state.biz.size||"all",t=state.city.size||"all";
+  document.getElementById("count").textContent=`${rows.length} combinations · category ${c} · business ${b} · city ${t}`;
+}
+document.querySelectorAll("[data-all]").forEach(btn=>btn.onclick=()=>{
+  const g=btn.dataset.all;state[g]=new Set(g==="cat"?DATA.categories.map(c=>c.id):g==="biz"?Object.keys(DATA.businesses):Object.keys(DATA.cities));render();});
+document.querySelectorAll("[data-none]").forEach(btn=>btn.onclick=()=>{state[btn.dataset.none]=new Set();render();});
+document.getElementById("reset").onclick=()=>{state.cat=new Set();state.biz=new Set();state.city=new Set();render();};
+document.getElementById("view-table").onclick=()=>{state.view="table";document.getElementById("view-table").classList.add("on");document.getElementById("view-outline").classList.remove("on");render();};
+document.getElementById("view-outline").onclick=()=>{state.view="outline";document.getElementById("view-outline").classList.add("on");document.getElementById("view-table").classList.remove("on");render();};
+document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render();window.scrollTo({top:0,behavior:"smooth"});});
+buildChips();render();
+</script>
+</body>
+</html>
